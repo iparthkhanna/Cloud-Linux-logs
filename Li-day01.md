@@ -1,8 +1,10 @@
 
 # Linux Day One
 
-- / — Root directory
+# What all it includes -> Linux Directory Hierarchy: Purpose of /, /etc (configs), /var/log (logs), /home, /root, /tmp, /opt, /usr, /bin, /dev.
 
+
+- / — Root directory
 
 - /etc
 
