@@ -48,3 +48,14 @@ useradd - utility in linux that will add user
 -m - creates a user home directory
 
 -s /bin/bash - set the detaul cmd line for HTM as bash
+
+-- id devuser01
+-- grep "^devuser01" /etc/passwd
+-- ls -ld /home/devuser01
+-ld = check permission for directory
+
+# set password
+-- sudo passwd = set password for youself
+-- sudo passwd username = set password for user
+
+
