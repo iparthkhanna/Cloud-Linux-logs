@@ -39,4 +39,12 @@ $ = it tell bash to pause and first run the command inside the paranthesis
 
 - create a user
 
-sudo useradd -m -s /bin/bash devuser01
+- sudo useradd -m -s /bin/bash devuser01
+
+sudo - means cmd run with root admin privilages
+
+useradd - utility in linux that will add user
+
+-m - creates a user home directory
+
+-s /bin/bash - set the detaul cmd line for HTM as bash
