@@ -1,0 +1,220 @@
+
+# Linux Day 06
+
+Disks, Partitions & Mounts
+
+1. Disk space inspection: df -h, du -sh *, lsblk.
+2. Disk partitioning: fdisk and parted.
+3. Filesystem creation: mkfs.ext4 and mkfs.xfs.
+4. Mounting and unmounting: mount, umount.
+5. Persistent mounts: /etc/fstab.
+6. LVM basics: Physical Volume (PV), Volume Group (VG), Logical Volume (LV).
+
+
+# Linux Storage Architecture:
+
+Physical / Virtual Disk  -> Raw Hardware
+        |
+        v
+     Partition ->  A sliced section of the disk
+        |
+        v
+    Filesystem -> Organizes data into files and folders
+        |
+        v
+     Mount point  
+        |
+        v
+    /data  -> The folder door you open to access those files
+
+
+- LVM is just an optional smart-wall system you can put at Layer 2 so you can resize rooms later without tearing down the house.
+
+So, Eg:
+
+Suppose we have 2 seprate 100GB drives a and b
+you mount drive a and created /data , later /data ran out of space
+
+even though b is empty we cannot merge them, that where LVM comes in...
+
+1. Physical volume (PV) - Buckets
+
+we make physical disk or partition avaliable for LVM..
+ a and b becomes d and e
+
+2. volume group (VG)- we create big pool from those PVs putting them together and that called volume group.
+                       linux now do not see one big 200gb pool of space
+
+3. logical volume -> the cup we pour out
+
+4. when it gets full it automatically include the remaining space tp make it large.
+
+
+# cmds
+
+- Disk Inspection -> lsblk
+It list the block devices such as duisk, partitions and logical volume
+
+- lsblk -f
+
+-f = it displays filesystem info , more details about the file.
+
+Eg:
+
+# cmd -> lsblk -f
+
+
+NAME   FSTYPE  SIZE MOUNTPOINTS
+sda            100G
+├─sda1 ext4     50G /
+└─sda2 ext4     50G /data
+
+
+Interpretation:
+- sda is a disk.
+- sda1 and sda2 are partitions.
+- ext4 is the filesystem type.
+- / and /data are mount points.
+
+# cmd -> lsblk -o NAME,SIZE,TYPE,FSTYPE
+
+to find exact specific details.
+
+
+# Disk Capacity Inspection:
+
+- cmd -> df -h 
+It means disk filesystem, it shows how much space is avaliable and used on mounted filesystems
+
+Eg:
+parthkhanna@PARTH:~$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+none            1.9G     0  1.9G   0% /usr/lib/modules/6.6.87.2-microsoft-standard-WSL2
+none            1.9G  4.0K  1.9G   1% /mnt/wsl
+drivers         455G  272G  183G  60% /usr/lib/wsl/drivers
+
+
+df -h /
+df -h /home
+df -Th -> it also displays filesystem types
+
+
+-  cmd -> du -sh * 
+
+It is for finding used space by files and dirs.
+
+du -sh *
+
+- -s = summary for each specified item rather than listing every file.
+- -h = human-readable sizes.
+- * = all non-hidden entries in the current directory.
+
+# Disk Partitioning:
+
+Partitioning divides a disk into logical sections for eg: as admin divides a 500gb disk:
+
+100gb - os
+300gb - app
+100gb - backup
+
+Partitioning does not itself create a filesystem, these are seprated operations.
+
+fdisk and parted are both Linux command-line tools used to create, delete, and manage disk partitions, with the main difference being how they save changes and support modern large disks.
+
+# A. fdisk -> it is a utility for viewing and managing disk partition tables.
+
+cmd -> sudo fdisk -l 
+
+- fdisk Buffered in memory — nothing touches the disk until you press w (write).
+
+- It have Interactive menu-driven (single-letter commands like n, d, p, w). Hard to script.
+
+- No Resizing .
+
+Cmd -> sudo fdisk -l /dev/sdd = this will open an interactive partition editior.
+
+
+# B - Parted  -> It is another disk partitioning utility, it supports both MBR and GPT partition tables.
+
+To check parted is installed or not = which parted
+
+- cmd -> sudo parted -l
+
+It supportsd MBR and GPT, it is basically used for spaces more then 2TB, in this less interactive need to write full commands in one line (parted -s) for cloud/ansible scripts.
+
+
+# Filesystem creation:
+
+mkfs.ext and mkfs.xfs
+
+- ext4 is used for common linux filesystem, widely used for general storage.
+
+- XFS is high performance journaling fs often used for large files.
+
+# A. mkfs.ext4
+
+mkfs means make filesystem
+
+eg: sudo mkfs.ext4 /dev/DEVICE
+
+this creates an ext4 filesystem on the specified device.
+
+# B. mkfs.xfs
+
+eg: sudo mkfs.xfs /dev/DEVICE
+
+# IMP: running mkfs on a device containg data can destroy access to its existing fs and data.
+Never run these cmds against /dev/sdd
+
+# Cmds:
+truncate -s 256M creates a file with a logical size of 256 MiB. It does not necessarily allocate all 256 MiB physically immediately.
+
+# First create test images: 
+parthkhanna@PARTH:~$ cd ~
+parthkhanna@PARTH:~$
+parthkhanna@PARTH:~$ mkdir -p storage-lab
+parthkhanna@PARTH:~$
+parthkhanna@PARTH:~$ cd storage-lab
+parthkhanna@PARTH:~/storage-lab$
+parthkhanna@PARTH:~/storage-lab$ truncate -s 256M disk1.img
+parthkhanna@PARTH:~/storage-lab$ ls -lh disk1.img
+-rw-r--r-- 1 parthkhanna parthkhanna 256M Dec 13 13:08 disk1.img
+parthkhanna@PARTH:~/storage-lab$
+
+Now, create as ext4 fs inside that file
+
+parthkhanna@PARTH:~/storage-lab$ sudo mkfs.ext4 -F disk1.img
+[sudo] password for parthkhanna:
+mke2fs 1.47.0 (5-Feb-2023)
+Discarding device blocks: done
+Creating filesystem with 65536 4k blocks and 65536 inodes
+Filesystem UUID: af53c5f7-0bee-4298-b06c-b0d6d60841c8
+Superblock backups stored on blocks:
+        32768
+
+Allocating group tables: done
+Writing inode tables: done
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: done
+
+parthkhanna@PARTH:~/storage-lab$ sudo blkid disk1.img
+disk1.img: UUID="af53c5f7-0bee-4298-b06c-b0d6d60841c8" BLOCK_SIZE="4096" TYPE="ext4"
+
+
+Now,
+- cmds -> sudo mkfs.ext4 -F disk1.img 
+
+It create file system ext4 in disk1.img and -F its forces the filesystem creation.
+Without -F, the utility may refuse to format the image file because it isn't a conventional block device.
+
+- cmds -> sudo blkid disk1.img 
+
+blkid =  identifies block devices and filesystem.
+
+and  UUID is unique identifier assinged to this fs to identify the storage consistently
+
+# What happened is we created dir - storage-lab inside than we created disk1.img  
+
+
+# Mounting
+ 
