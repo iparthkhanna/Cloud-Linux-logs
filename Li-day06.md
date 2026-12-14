@@ -217,4 +217,60 @@ and  UUID is unique identifier assinged to this fs to identify the storage consi
 
 
 # Mounting
- 
+
+To use a brand-new hard drive in Linux, you follow a 4-step pipeline: Partition → Format (Filesystem) → Mount → Unmount.
+Imagine you just bought an empty plot of land (a raw hard drive) and want to store boxes on it. Here is the exact step-by-step process and how it works under the hood.
+
+Step 1: Check the Raw Disk (lsblk)
+
+First, you plug in your new drive. Linux sees the raw hardware, usually named something like /dev/sdb (where sda is your main drive, and sdb is the new second drive).
+Run lsblk (List Block Devices) to see it:
+bash
+lsblk
+Use code with caution.
+Output: You will see sdb with no sub-items under it. Right now, it is just raw, unusable space.
+
+Step 2: Create a Partition (fdisk)
+
+The Analogy: Putting up fences on your empty land to create a designated yard.
+How it works: A raw disk needs a boundary table so the OS knows where data starts and ends. Even if you want to use the whole drive, you still create at least one partition.
+bash
+sudo fdisk /dev/sdb
+Use code with caution.
+Inside the fdisk tool, you press these keys in order:
+1. n (create a new partition)
+2. Press Enter 3 times (to accept default size and use the whole disk)
+3. w (write changes to disk and exit)
+What happened? Linux just created /dev/sdb1 (the 1 means the first partition on drive sdb).
+
+Step 3: Create a Filesystem / Format (mkfs)
+
+The Analogy: Paving the yard and painting numbered parking spaces so you know where each box goes.
+How it works: Right now, /dev/sdb1 is just empty fenced-in space. It has no structure to track file names, permissions, or folders. You must format it with a Filesystem (like ext4 for Linux, or ntfs for Windows).
+bash
+sudo mkfs.ext4 /dev/sdb1
+Use code with caution.
+(mkfs stands for Make Filesystem).
+What happened? Linux wrote an empty index (called an inode table) onto /dev/sdb1. It is now ready to hold files, though you still can't access it yet.
+
+Step 4: Create a Mount Point & Mount (mkdir & mount)
+
+The Analogy: Building a doorway from your house directly into that paved yard.
+How it works: In Linux, everything exists under one single folder tree starting at / (root). To access your new drive, you must attach it to an empty folder.
+1. Create an empty folder (the mount point):bash
+sudo mkdir /mnt/mydrive
+Use code with caution.
+2. Attach the partition to that folder:bash
+sudo mount /dev/sdb1 /mnt/mydrive
+Use code with caution.
+How it works behind the scenes:
+Linux updates a table in its memory (the Virtual File System). From this exact second, whenever you save a file into /mnt/mydrive, the Linux kernel intercepts that action and physically writes the data onto the /dev/sdb1 hard drive instead of your main drive.
+
+Step 5: Unmount When Done (umount)
+
+The Analogy: Locking the door before demolishing the yard.
+How it works: To make your computer feel fast, Linux doesn't immediately write files to the disk; it holds them in RAM (cache) and writes them in batches.
+bash
+sudo umount /mnt/mydrive
+Use code with caution.
+When you run umount, Linux flushes all remaining data from RAM onto /dev/sdb1, removes the doorway link from /mnt/mydrive, and makes it safe to unplug the drive. (Note: /mnt/mydrive goes back to being a normal empty folder).
