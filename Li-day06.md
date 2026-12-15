@@ -274,3 +274,11 @@ bash
 sudo umount /mnt/mydrive
 Use code with caution.
 When you run umount, Linux flushes all remaining data from RAM onto /dev/sdb1, removes the doorway link from /mnt/mydrive, and makes it safe to unplug the drive. (Note: /mnt/mydrive goes back to being a normal empty folder).
+
+
+# Umount -> detaches a mounted filesystem from its mount point.
+
+cheack that you file is mounted or not -> findmnt /mnt/storage
+
+sudo umount /mnt/storage
+
