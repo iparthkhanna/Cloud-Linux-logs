@@ -282,4 +282,4 @@ cheack that you file is mounted or not -> findmnt /mnt/storage
 
 sudo umount /mnt/storage
 
-#
+# parth do it yaarrrr
