@@ -218,53 +218,67 @@ and  UUID is unique identifier assinged to this fs to identify the storage consi
 
 # Mounting
 
-To use a brand-new hard drive in Linux, you follow a 4-step pipeline: Partition → Format (Filesystem) → Mount → Unmount.
-Imagine you just bought an empty plot of land (a raw hard drive) and want to store boxes on it. Here is the exact step-by-step process and how it works under the hood.
+To use a brand-new hard drive in Linux, you follow a 4-step pipeline: Partition → Format (Filesystem) → Mount → Unmount. Imagine you just bought an empty plot of land (a raw hard drive) and want to store boxes on it. Here is the exact step-by-step process and how it works under the hood (using a safe virtual disk /dev/loop0 in WSL2, since WSL2's built-in /dev/sdb is a read-only system disk with RO=1).
+
+Setup (WSL2 Practice Disk): Create a Fake Raw Disk
+
+Create a 500 MB image file and attach it as a loop device so it behaves like a brand-new writable drive:
+bash
+fallocate -l 500M /tmp/practice-disk.img
+sudo losetup --find --show --partscan /tmp/practice-disk.img
+Use code with caution.
+Output: It prints the assigned device path (usually /dev/loop0). If yours prints another number like /dev/loop1, replace loop0 below with that number.
 
 Step 1: Check the Raw Disk (lsblk)
 
-First, you plug in your new drive. Linux sees the raw hardware, usually named something like /dev/sdb (where sda is your main drive, and sdb is the new second drive).
-Run lsblk (List Block Devices) to see it:
+First, you inspect the new drive. On a normal server or VM, a new drive is named something like /dev/sdb; in WSL2 practice, it is /dev/loop0. Run lsblk (List Block Devices) to see it:
 bash
-lsblk
+lsblk /dev/loop0
 Use code with caution.
-Output: You will see sdb with no sub-items under it. Right now, it is just raw, unusable space.
+Output: You will see loop0 (500M, RO=0, TYPE=loop) with no sub-items under it. Right now, it is just raw, unusable space.
 
 Step 2: Create a Partition (fdisk)
 
 The Analogy: Putting up fences on your empty land to create a designated yard.
 How it works: A raw disk needs a boundary table so the OS knows where data starts and ends. Even if you want to use the whole drive, you still create at least one partition.
 bash
-sudo fdisk /dev/sdb
+sudo fdisk /dev/loop0
 Use code with caution.
-Inside the fdisk tool, you press these keys in order:
+Inside the fdisk tool, press these keys in order:
 1. n (create a new partition)
-2. Press Enter 3 times (to accept default size and use the whole disk)
+2. Press Enter 4 times (accept defaults for partition type p, partition number 1, first sector, and last sector)
 3. w (write changes to disk and exit)
-What happened? Linux just created /dev/sdb1 (the 1 means the first partition on drive sdb).
+What happened? Linux just created /dev/loop0p1 (loop devices put a p before the partition number, so loop0p1 is the equivalent of /dev/sdb1 on a regular disk). Verify with lsblk /dev/loop0.
 
 Step 3: Create a Filesystem / Format (mkfs)
 
 The Analogy: Paving the yard and painting numbered parking spaces so you know where each box goes.
-How it works: Right now, /dev/sdb1 is just empty fenced-in space. It has no structure to track file names, permissions, or folders. You must format it with a Filesystem (like ext4 for Linux, or ntfs for Windows).
+How it works: Right now, /dev/loop0p1 is just empty fenced-in space. It has no structure to track file names, permissions, or folders. You must format it with a Filesystem (like ext4 for Linux, or ntfs for Windows).
 bash
-sudo mkfs.ext4 /dev/sdb1
+sudo mkfs.ext4 /dev/loop0p1
 Use code with caution.
-(mkfs stands for Make Filesystem).
-What happened? Linux wrote an empty index (called an inode table) onto /dev/sdb1. It is now ready to hold files, though you still can't access it yet.
+(mkfs stands for Make Filesystem.)
+What happened? Linux wrote an empty index (called an inode table) onto /dev/loop0p1. It is now ready to hold files, though you still can't access it yet.
 
 Step 4: Create a Mount Point & Mount (mkdir & mount)
 
 The Analogy: Building a doorway from your house directly into that paved yard.
 How it works: In Linux, everything exists under one single folder tree starting at / (root). To access your new drive, you must attach it to an empty folder.
-1. Create an empty folder (the mount point):bash
-sudo mkdir /mnt/mydrive
+Create an empty folder (the mount point):
+bash
+sudo mkdir -p /mnt/mydrive
 Use code with caution.
-2. Attach the partition to that folder:bash
-sudo mount /dev/sdb1 /mnt/mydrive
+Attach the partition to that folder:
+bash
+sudo mount /dev/loop0p1 /mnt/mydrive
 Use code with caution.
-How it works behind the scenes:
-Linux updates a table in its memory (the Virtual File System). From this exact second, whenever you save a file into /mnt/mydrive, the Linux kernel intercepts that action and physically writes the data onto the /dev/sdb1 hard drive instead of your main drive.
+Verify the mount and write a test file onto the new disk:
+bash
+df -h /mnt/mydrive
+echo "stored on loop0p1" | sudo tee /mnt/mydrive/hello.txt
+ls /mnt/mydrive
+Use code with caution.
+How it works behind the scenes: Linux updates a table in its memory (the Virtual File System). From this exact second, whenever you save a file into /mnt/mydrive, the Linux kernel intercepts that action and physically writes the data onto /dev/loop0p1 instead of your main drive.
 
 Step 5: Unmount When Done (umount)
 
@@ -272,8 +286,17 @@ The Analogy: Locking the door before demolishing the yard.
 How it works: To make your computer feel fast, Linux doesn't immediately write files to the disk; it holds them in RAM (cache) and writes them in batches.
 bash
 sudo umount /mnt/mydrive
+ls /mnt/mydrive
 Use code with caution.
-When you run umount, Linux flushes all remaining data from RAM onto /dev/sdb1, removes the doorway link from /mnt/mydrive, and makes it safe to unplug the drive. (Note: /mnt/mydrive goes back to being a normal empty folder).
+When you run umount, Linux flushes all remaining data from RAM onto /dev/loop0p1, removes the doorway link from /mnt/mydrive, and makes it safe to unplug the drive. (/mnt/mydrive goes back to looking like a normal empty folder, while hello.txt stays saved inside /dev/loop0p1.)
+
+Cleanup (WSL2 Practice Disk)
+
+After finishing practice, detach the virtual disk and remove the temporary image file:
+bash
+sudo losetup -d /dev/loop0 && rm /tmp/practice-disk.img
+Use code with caution.
+If you want, I can add a short persistent mounting (/etc/fstab + blkid UUID) section in the same style for your log file.
 
 
 # Umount -> detaches a mounted filesystem from its mount point.
