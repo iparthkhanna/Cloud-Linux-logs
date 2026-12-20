@@ -301,8 +301,39 @@ If you want, I can add a short persistent mounting (/etc/fstab + blkid UUID) sec
 
 # Umount -> detaches a mounted filesystem from its mount point.
 
-cheack that you file is mounted or not -> findmnt /mnt/storage
+check that you file is mounted or not -> findmnt /mnt/storage
 
 sudo umount /mnt/storage
 
-# parth do it yaarrrr....pls
+
+# LVM - Logical Volume Management
+
+LVM is used to manager storage flexibly, instead of replying only on fixed-size partitions.
+
+- with the help of LVM, we can combine storage into pool and allocate logical volumes form that pool.
+
+
+PV - Physical Volume (Disk 1, 2, 3)
+
+VG - Volume Group (It combines the avaliable PV storage into storage pool)
+
+LV - Logical Volumes (Storage allocated from the volume group)
+	LV1 : 100GB, LV2: 200GB, LV3: 100GB
+
+File System -> Mount Point
+
+# Commands:
+
+Common LVM commands
+These are the commands you'll encounter:
+Command				Purpose
+
+pvcreate	Initialise a device as an LVM physical volume
+pvs		Display physical volumes
+vgcreate	Create a volume group
+vgs		Display volume groups
+lvcreate	Create a logical volume
+lvs		Display logical volumes
+lvextend	Extend a logical volume
+vgextend	Add another physical volume to a volume group
+
