@@ -335,5 +335,5 @@ vgs		Display volume groups
 lvcreate	Create a logical volume
 lvs		Display logical volumes
 lvextend	Extend a logical volume
-vgextend	Add another physical volume to a volume group
+vgextend	Add another physical volume to a volume group.
 
