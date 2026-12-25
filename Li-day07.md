@@ -160,3 +160,24 @@ q	Exit
 
 # htop
 
+- htop has same working as top it also shows the dynamic process monitoring.
+- just few differences in that htop output is more interactive, ease of understanding and allow mouse use in that.
+
+- htop add on colors to the output.
+
+# kill and kill -9
+
+- In this the linux sends signals to proesses to request or force actions.
+
+- 2 important signals:
+
+SIGTERM   No. 15    Request graceful termination
+
+SIGKILL   No. 9     Force immediate termination
+
+
+A. KILL PID (by default kill is gracefull termination number (15))
+
+KILL PID - sends SIGTERM signals
+
+
