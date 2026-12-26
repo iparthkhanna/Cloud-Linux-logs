@@ -180,4 +180,37 @@ A. KILL PID (by default kill is gracefull termination number (15))
 
 KILL PID - sends SIGTERM signals
 
+B. KILL -9 - Force Termination
+
+KILL -9 PID -> this sends SIGKILL signals 
+
+Using this immediately cleans up the unsaved data.
+
+
+# Order
+
+- KILL PID (kill gracefully sends sigterm number 15)
+
+- ps -p PID (verfiy the status of pid)
+
+- KILL -9 PID (if process remains and you have valid reason sends sigkill number 9)
+
+
+KILL -l 
+
+- It list all the signals names and numbers your shell can send with kill
+
+You can also check the signals name like -> KILL -l 15 , KILL -l 9 etc...
+
+It is vice versa Name to number and number to name
+
+
+Signal	Number	What it does
+SIGHUP	1	Hangup / reload config (often triggers a clean exit if ignored)
+SIGINT	2	Interrupt—same as pressing Ctrl+C
+SIGKILL	9	Force-kill immediately; the process cannot catch or ignore it
+SIGTERM	15	Polite shutdown request (the default when you run kill PID)
+SIGSTOP	19	Pause the process in memory until resumed
+SIGCONT	18	Resume a paused process
+
 
