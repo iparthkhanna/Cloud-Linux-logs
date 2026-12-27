@@ -214,3 +214,177 @@ SIGSTOP	19	Pause the process in memory until resumed
 SIGCONT	18	Resume a paused process
 
 
+# Start the process
+
+- sleep 300 &  (sleep 300 means process will wait for 300 secs and & means it will start in bac>
+
+O/P:
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ sleep 300 &
+[1] 566
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps aux | grep "[s]leep 300"
+parthkh+     566  0.0  0.0   3128  1792 pts/2    S    08:17   0:00 sleep 30
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ kill 566
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps -p 566
+    PID TTY          TIME CMD
+[1]+  Terminated              sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+
+- [1] 566 : [1] means shell job number and 566 is PID
+
+- ps aux | grep [s]leep 300 : used for finding out process details [s] is pattern so it don't l>
+
+- kill PID or pkill "process name"
+
+- ps -p PID  this verifies the status of PID
+
+
+# nice and renice - process priority
+
+Linu used scheduling priorities to determine how cpu times is distributed between runnable proc>
+
+- nice and renice influence the scheduling priority of normal processes
+
+Nice value ranges from -20 to +19
+
+cmd -> nice -n 10 cmd
+
+Nice value      Meaning
+-20     Highest scheduling priority
+0       Default priority
++19     Lowest scheduling priority
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ nice -n 10 sleep 300 &
+[2] 679
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps -o pid,ni,comm -p 656
+    PID  NI COMMAND
+    656  10 sleep
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps -o pid,ni,comm -C sleep
+    PID  NI COMMAND
+    656  10 sleep
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ kill 679
+
+
+Renice - changes an existing process's nice value
+
+cmd - renice 15 -p PID
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ sleep 300 &
+[1] 777
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps -o pid,ni -C sleep
+    PID  NI
+    777   0
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ renice 15 -p 777
+777 (process ID) old priority 0, new priority 15
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps -o pid,ni -C sleep
+    PID  NI
+    777  15
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+
+# listing and kill all proessed to specific cmd:
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ pgrep -x sleep
+846
+865
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ pkill -x sleep
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ pgrep -x sleep
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+# Background job
+
+Command	Purpose
+&	Start a command in the background
+jobs	List jobs managed by the current shell
+Ctrl+Z	Suspend the foreground job
+bg	Resume a suspended job in the background
+fg	Bring a background job to the foreground
+nohup	Keep a command running despite terminal hangup
+
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ sleep 300 &
+[1] 938
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[1]+  Running                 sleep 300 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ kill 938
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ sleep 300
+^Z[1]   Terminated              sleep 300
+
+[2]+  Stopped                 sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[2]+  Stopped                 sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ bg
+[2]+ sleep 300 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[2]+  Running                 sleep 300 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ fg
+sleep 300
+^C
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ nohup sleep 300 > sleep.log 2>&1 &
+[1] 947
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[1]+  Running                 nohup sleep 300 > sleep.log 2>&1 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps aux | grep "[s]leep 300"
+parthkh+     947  0.0  0.0   3128  1792 pts/0    S    09:11   0:00 sleep 30
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ pgrep -af "sleep 300"
+947 sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+
+# system resource monitoring:
+
+A. free -h : Memory Usage
+
+B. uptime -> system uptime and load avg time
+
+C. vmstat -> virtual memory and system activity
+   vmstat 2 5 -> 2 means update every 2 seconds and 5 means display 5 reports.
+
+Field	Meaning
+r	Runnable processes
+b	Processes blocked waiting
+swpd	Used swap memory
+free	Free memory
+si	Memory swapped in
+so	Memory swapped out
+us	CPU time in user mode
+sy	CPU time in system mode
+id	CPU idle time
+wa	CPU time waiting for I/O
+
+
+- All of the above cmds: 
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           3.7Gi       411Mi       3.1Gi       3.9Mi       204Mi       3.3Gi
+Swap:          1.0Gi          0B       1.0Gi
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ uptime
+ 11:17:49 up  1:10,  1 user,  load average: 0.00, 0.00, 0.00
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ vmstat
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0      0 3288488   8756 200220    0    0    78     9  118    0  0  0 100  0  0  0
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ vmstat 2 5
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0      0 3288488   8756 200220    0    0    78     9  118    0  0  0 100  0  0  0
+ 0  0      0 3288488   8756 200220    0    0     0     0   64   40  0  0 100  0  0  0
+ 0  0      0 3288484   8756 200220    0    0     0     0   84   58  0  0 100  0  0  0
+ 0  0      0 3288588   8756 200216    0    0     0     0   98   73  0  0 100  0  0  0
+ 0  0      0 3288588   8756 200220    0    0     0     0   68   55  0  0 100  0  0  0
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+
