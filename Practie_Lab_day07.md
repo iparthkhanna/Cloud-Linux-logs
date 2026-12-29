@@ -61,3 +61,50 @@ Priority = 19 - Nice value (we use 19 because it's the higher possible nice valu
 
 setting nice values in negative need "sudo"  = sudo renice -15 -p PID
  
+# 3 
+
+Backgroud Jobs:
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ sleep 300 &
+[1] 1818
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[1]+  Running                 sleep 300 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ fg
+sleep 300
+^Z
+[1]+  Stopped                 sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[1]+  Stopped                 sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ bg
+[1]+ sleep 300 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+[1]+  Running                 sleep 300 &
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ kill 1818
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+[1]+  Terminated              sleep 300
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ jobs
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+
+# 4
+
+nohup -> it helps in keep the process running after the terminal logout
+
+Normally a backgroud process started with & may receive a hangup signal as SIGHUP, when its terminal session closes.
+
+But nohup makes the process ignore that hangup signal.
+
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ nohup sleep 300 &
+[1] 2063
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ nohup: ignoring input and appending output to 'nohup.out'
+^C
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ps aux | grep '[s]leep 300'
+parthkh+    2063  0.0  0.0   3128  1792 pts/3    S    07:28   0:00 sleep 30
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ ls -l nohup.out
+-rw------- 1 parthkhanna parthkhanna 0 Dec 29 07:28 nohup.out
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$ kill -15 2063
+parthkhanna@PARTH:~/github-linux/Cloud-Linux-logs$
+
