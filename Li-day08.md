@@ -71,4 +71,14 @@ Live logs		sudo journalctl -u apache2 -f	Streams new Apache logs in real time (C
 
 # start, stop, restart and enable:
 
+stop apache2:
+- sudo systemctl stop apache2
 
+verify:
+- systemctl status apache2
+
+Start apache2 again:
+- sudo systemctl start apache2
+
+verify:
+- systemctl is-active apache2
