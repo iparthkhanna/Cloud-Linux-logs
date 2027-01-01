@@ -1,3 +1,0 @@
-Network inspection
-
-ip addr 
